@@ -56,9 +56,18 @@ export default function App() {
   // Earliest deadline first, so overdue tasks are at the top
   const tasks = [...taskList].sort((a, b) => a.deadline - b.deadline)
 
+  const sections = [
+    { key: 'UMRT', label: 'UMRT — UIU Mars Rover Team', items: tasks.filter((t) => t.team === 'UMRT') },
+    { key: 'URRT', label: 'URRT — UIU Rescue Rover Team', items: tasks.filter((t) => t.team === 'URRT') },
+  ]
+  const unassigned = tasks.filter((t) => t.team !== 'UMRT' && t.team !== 'URRT')
+  if (unassigned.length > 0) {
+    sections.push({ key: 'other', label: 'General', items: unassigned })
+  }
+
   return (
     <main className="min-h-screen bg-white p-6 text-black">
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-6xl">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b-4 border-orange-500 pb-3">
           <img src={logo} alt="CAIR, Centre for Artificial Intelligence & Robotics" className="h-28 w-auto max-w-full object-contain" />
           <h1 className="text-3xl font-bold text-black">To-do</h1>
@@ -66,36 +75,57 @@ export default function App() {
 
         {error && <p className="mb-3 text-red-600">Could not load tasks: {error}</p>}
 
-        <ul className="space-y-3">
-          {tasks.map((task) => {
-            const left = task.deadline - now
-            const overdue = left < 0
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+          {sections.map((section) => (
+            <section
+              key={section.key}
+              className={section.key === 'other' ? 'md:col-span-2' : ''}
+            >
+              <h2 className="mb-3 border-b-2 border-orange-500 pb-1 text-xl font-bold">
+                {section.label}
+              </h2>
+              {section.items.length === 0 ? (
+                <p className="text-sm text-black/50">No active tasks.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {section.items.map((task) => {
+                    const left = task.deadline - now
+                    const overdue = left < 0
 
-            return (
-              <li
-                key={task.id}
-                className={`flex items-center justify-between gap-4 rounded-xl border p-5 ${
-                  overdue ? 'border-red-600 bg-white' : 'border-orange-300 bg-white'
-                }`}
-              >
-                <div>
-                  <h2 className="text-xl font-semibold">{task.title}</h2>
-                  <p className="text-sm text-black/60">
-                    Due {new Date(task.deadline).toLocaleString()}
-                  </p>
-                </div>
-                <p
-                  className={`text-right text-2xl font-bold tabular-nums ${
-                    overdue ? 'text-red-600' : 'text-green-700'
-                  }`}
-                >
-                  {overdue ? '-' : ''}
-                  {formatTime(left)}
-                </p>
-              </li>
-            )
-          })}
-        </ul>
+                    return (
+                      <li
+                        key={task.id}
+                        className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-5 ${
+                          overdue ? 'border-red-600 bg-white' : 'border-orange-300 bg-white'
+                        }`}
+                      >
+                        <div>
+                          <h3 className="text-lg font-semibold">{task.title}</h3>
+                          {task.assigned_to && (
+                            <p className="text-sm font-medium text-black/80">
+                              Assigned to {task.assigned_to}
+                            </p>
+                          )}
+                          <p className="text-sm text-black/60">
+                            Due {new Date(task.deadline).toLocaleString()}
+                          </p>
+                        </div>
+                        <p
+                          className={`text-right text-xl font-bold tabular-nums ${
+                            overdue ? 'text-red-600' : 'text-green-700'
+                          }`}
+                        >
+                          {overdue ? '-' : ''}
+                          {formatTime(left)}
+                        </p>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
       </div>
     </main>
   )
