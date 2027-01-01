@@ -2,6 +2,9 @@
 
 A task dashboard for the Centre for Artificial Intelligence & Robotics (CAIR), built to run fullscreen on an Android device.
 
+**Live app:** https://cair-todo-v1.vercel.app  
+**Admin page:** https://cair-todo-v1.vercel.app/admin
+
 ## Features
 
 - Active tasks sorted by earliest deadline, with a live countdown to the second
